@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthProvider';
+import { useAuth } from "../context/useAuth";
 import './Navbar.css';
 
 // These pages don't exist yet
