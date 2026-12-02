@@ -1,10 +1,19 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import './Navbar.css';
 
 // These pages don't exist yet
 const otherNavItems = ['Favourites', 'FAQ', 'Stats'];
 
 function Navbar() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate('/login');
+  }
+
   return (
     <header className="navbar">
       <div className="navbar-inner">
@@ -29,10 +38,16 @@ function Navbar() {
           ))}
         </nav>
 
-        <button className="logout-button">
-          <span className="avatar">T</span>
-          <span className="logout-text">Log Out</span>
-        </button>
+        {user ? (
+          <button className="logout-button" onClick={handleLogout}>
+            <span className="avatar">{user.username[0].toUpperCase()}</span>
+            <span className="logout-text">Log Out</span>
+          </button>
+        ) : (
+          <NavLink to="/login" className="nav-link">
+            Log In
+          </NavLink>
+        )}
       </div>
     </header>
   );

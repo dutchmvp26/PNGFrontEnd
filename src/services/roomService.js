@@ -1,71 +1,41 @@
-async function handleResponse(response) {
+import { apiFetch } from './http';
 
-    if (response.status === 204) {
-    return null;
-  }
-    
-  const data = await response.json().catch(() => ({}));
+const JSON_HEADERS = { 'Content-Type': 'application/json' };
 
-  if (!response.ok) {
-    throw new Error(
-      data.errors?.[0]?.defaultMessage ||
-      data.message ||
-      'Something went wrong.'
-    );
-  }
-
-  return data;
-}
-
-// room = { name, description, activityType, icon, numberOfPlayers }
-export async function createRoom(room) {
-  const response = await fetch('/api/rooms', {
+export function createRoom(room) {
+  return apiFetch('/api/rooms', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: JSON_HEADERS,
     body: JSON.stringify(room),
   });
-
-  return handleResponse(response);
 }
 
-export async function updateRoom(roomCode, room) {
-  const response = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
+export function updateRoom(roomCode, room) {
+  return apiFetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
     method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
+    headers: JSON_HEADERS,
     body: JSON.stringify(room),
   });
-
-  return handleResponse(response);
 }
 
-
-
-export async function getRoom(roomCode) {
-  const response = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`);
-
-  return handleResponse(response);
+export function getRoom(roomCode) {
+  return apiFetch(`/api/rooms/${encodeURIComponent(roomCode)}`);
 }
 
-export async function deleteRoom(roomCode) {
-  const response = await fetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
+export function deleteRoom(roomCode) {
+  return apiFetch(`/api/rooms/${encodeURIComponent(roomCode)}`, {
     method: 'DELETE',
   });
-
-  return handleResponse(response);
 }
 
-export async function getAllRooms() {
-  const response = await fetch('/api/rooms');
-
-  return handleResponse(response);
+export function getAllRooms() {
+  return apiFetch('/api/rooms');
 }
 
-export async function joinRoom(roomCode, name) {
-  const response = await fetch('/api/rooms/join', {
+export function joinRoom(roomCode, name) {
+  return apiFetch('/api/rooms/join', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: JSON_HEADERS,
     body: JSON.stringify({ roomCode, name }),
   });
-
-  return handleResponse(response);
 }
