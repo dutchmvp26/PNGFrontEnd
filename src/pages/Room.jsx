@@ -1,86 +1,53 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import { useAuth } from '../context/useAuth';
 import { getRoom } from '../services/roomService';
-import { getActivityLabel, getIconEmoji } from '../constants/roomOptions';
+import RoomHeader from '../components/room/RoomHeader';
+import ParticipantList from '../components/room/ParticipantList';
+import ActivityPicker from '../components/room/ActivityPicker';
+import VotingSelection from '../components/room/VotingSelection';
+import RoomChat from '../components/room/RoomChat';
 import './Room.css';
 
 function Room() {
-
   const { roomCode } = useParams();
-  const { state } = useLocation();
+  const { user } = useAuth();
+  const location = useLocation();
   const [room, setRoom] = useState(null);
   const [error, setError] = useState('');
+  const [activities, setActivities] = useState([]);
+
+  
+  const participantName = location.state?.participant?.name
+    || location.state?.participant?.displayName
+    || user?.username
+    || 'You';
 
   useEffect(() => {
     let ignore = false;
-
     getRoom(roomCode)
-      .then((data) => {
-        if (!ignore) setRoom(data);
-      })
-      .catch((err) => {
-        if (!ignore) setError(err.message);
-      });
-
-    return () => {
-      ignore = true;
-    };
+      .then((data) => { if (!ignore) setRoom(data); })
+      .catch((err) => { if (!ignore) setError(err.message); });
+    return () => { ignore = true; };
   }, [roomCode]);
 
-  if (error) {
-    return (
-      <div className="room-page">
-        <p className="error-message">{error}</p>
-        <Link to="/" className="back-button">
-          Back to home
-        </Link>
-      </div>
-    );
-  }
-
-  if (!room) {
-    return <p className="room-loading">Loading room...</p>;
-  }
+  if (error) return <div className="room-page room-state"><p className="error-message">{error}</p><Link to="/" className="back-button">Back to home</Link></div>;
+  if (!room) return <p className="room-loading">Loading room...</p>;
 
   return (
     <div className="room-page">
-      {state?.participant && (
-        <p className="room-success">You joined as {state.participant.name}!</p>
-      )}
-      {state?.created && (
-        <p className="room-success">Room created! Share the code with your friends.</p>
-      )}
-      {state?.updated && (
-        <p className="room-success">Room updated!</p>
-      )}
-
-      <div className="room-card">
-        <span className="room-icon">{getIconEmoji(room.icon)}</span>
-        <h1 className="room-name">{room.name}</h1>
-        {room.description && <p className="room-description">{room.description}</p>}
-
-        <p className="room-label">Room code</p>
-        <p className="room-code">{room.roomCode}</p>
+      <RoomHeader room={room} />
+      <div className="room-layout">
+        <ParticipantList maxPlayers={room.numberOfPlayers} participantName={participantName} room={room} />
+        <main className="room-main">
+          <ActivityPicker activityType={room.activityType} onAdd={setActivities} />
+          {activities.length > 0 && (
+            <VotingSelection activities={activities} onRemove={(id) => setActivities((items) => items.filter((item) => item.id !== id))} />
+          )}
+        </main>
+        <RoomChat roomCode={roomCode} />
       </div>
-
-      <div className="room-details">
-        <div className="room-detail">
-          <p className="room-label">Activity</p>
-          <p className="room-value">{getActivityLabel(room.activityType)}</p>
-        </div>
-        <div className="room-detail">
-          <p className="room-label">Max players</p>
-          <p className="room-value">{room.numberOfPlayers}</p>
-        </div>
-        <div className="room-detail">
-          <p className="room-label">Status</p>
-          <p className="room-value">{room.status}</p>
-        </div>
-      </div>
-
-      <Link to="/" className="back-button">
-        Back to home
-      </Link>
+      <p className="room-prototype-note">Room activities, voting, participants and chat are UI previews for now; they are not saved or shared with other participants yet.</p>
     </div>
   );
 }

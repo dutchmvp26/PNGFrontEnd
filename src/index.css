@@ -2,7 +2,7 @@
   --color-primary: #1400ff;
   --color-primary-hover: #0f00cc;
   --color-primary-soft: #eef0ff;
-  --color-bg: #f4f6fb;
+  --color-bg: #f3f4f7;
   --color-border: #e3e7f1;
   --color-text: #141a2e;
   --color-text-muted: #5b6478;
@@ -42,11 +42,11 @@ input {
 .page {
   max-width: var(--page-max-width);
   margin: 0 auto;
-  padding: 40px 24px;
+  padding: 28px 24px 40px;
 }
 
 @media (max-width: 600px) {
   .page {
-    padding: 24px 16px;
+    padding: 20px 16px;
   }
 }

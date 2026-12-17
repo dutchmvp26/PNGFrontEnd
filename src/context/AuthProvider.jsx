@@ -5,9 +5,9 @@ import { AuthContext } from './AuthContextValue';
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true); // true until we know if a saved token works
+  const [loading, setLoading] = useState(true); 
 
-  // when the app loads (also after a refresh): is the saved token still valid?
+ 
   useEffect(() => {
     let ignore = false;
 
