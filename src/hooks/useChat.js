@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Client } from "@stomp/stompjs";
 
-const API_URL = "http://localhost:8080";
+const WS_URL = `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws`;
 
 export default function useChat(roomCode, token) {
     const [messages, setMessages] = useState([]);
@@ -16,7 +16,7 @@ export default function useChat(roomCode, token) {
         }
 
         const client = new Client({
-            brokerURL: "ws://localhost:8080/ws",
+            brokerURL: WS_URL,
 
             connectHeaders: {
                 Authorization: `Bearer ${token}`
@@ -29,7 +29,7 @@ onConnect: async () => {
 
     try {
         const response = await fetch(
-            `${API_URL}/api/chat/history?roomCode=${encodeURIComponent(roomCode)}`,
+            `/api/chat/history?roomCode=${encodeURIComponent(roomCode)}`,
             {
                 headers: {
                     Authorization: `Bearer ${token}`
