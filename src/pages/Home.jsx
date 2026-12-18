@@ -1,4 +1,5 @@
   import { useState } from 'react';
+  import { useAuth } from '../context/useAuth';
   import { useNavigate } from 'react-router-dom';
   import { joinRoom, getAllRooms, deleteRoom} from '../services/roomService';
   import './Home.css';
@@ -13,6 +14,16 @@
     const [roomCode, setRoomCode] = useState('');
     const [playerName, setPlayerName] = useState('');
     const [rooms, setRooms] = useState([]);
+    const { user } = useAuth();
+    const storageKey = `lastRoom:${user?.username}`;
+
+    const [lastRoom, setLastRoom] = useState(() => {
+      try {
+        return JSON.parse(localStorage.getItem(storageKey));
+      } catch {
+        return null;
+      }
+    });
 
     async function handleJoinRoom(event) {
       event.preventDefault();
@@ -22,6 +33,7 @@
       try {
         const code = roomCode.trim();
         const participant = await joinRoom(code, playerName);
+        localStorage.setItem(storageKey, JSON.stringify({ code, participant }));
         navigate(`/rooms/${code}`, { state: { participant } });
       } catch (err) {
         setError(err.message);
@@ -40,6 +52,10 @@
     setError('');
 
     await deleteRoom(roomCode);
+    if (lastRoom?.code === roomCode) {
+  localStorage.removeItem(storageKey);
+  setLastRoom(null);
+}
 
     // Refresh the room list after deletion
     await handleGetAllRooms();
@@ -68,9 +84,18 @@
             Create Room
           </button>
 
+          {lastRoom && (
+            <button className="action-card" onClick={() => navigate(`/rooms/${lastRoom.code}`, { state: { participant: lastRoom.participant } })
+            }
+            >
+              Back to room {lastRoom.code}
+            </button>
+          )}
+
           <button
             className="action-card"
-            onClick={() => { setShowJoinForm(!showJoinForm); setShowRooms(false);
+            onClick={() => {
+              setShowJoinForm(!showJoinForm); setShowRooms(false);
             }}
           >
             Join Room
